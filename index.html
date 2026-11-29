@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ahi Evran Camii · Haftalık Dersler</title>
+<meta name="description" content="Weekendles van Ahi Evran Camii: lees, oefen en speel thuis wat we in de les hebben geleerd. Ahi Evran Camii hafta sonu dersleri: derste öğrendiklerini evde oku ve oynayarak tekrar et.">
+<link rel="icon" href="ikon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="css/stil.css">
+</head>
+<body>
+
+<!-- Üst şerit ve gövdeyi js/dersler.js doldurur -->
+<header class="ust" id="ust"></header>
+<main class="kap" id="govde"></main>
+
+<footer class="alt kap">
+  <p>Gemaakt voor de weekendklas van Ahi Evran Camii. Je sterren, je markeringen, je huiswerk en de namen van de klaswedstrijd blijven alleen op je eigen apparaat.
+  Voor de Moeilijke wedstrijd log je in met een account van je leraar. Je voornaam en je beste score van de week staan dan op het openbare scorebord en worden bewaard bij Firebase (Google). Bij de live wedstrijd in de les typ je je voornaam; die staat met je punten op het grote scherm en wordt gewist zodra er een nieuwe wedstrijd begint. Log je in bij “Mijn klas”, dan staan je voornaam, je punten, je badges en de dua’s en sûres die je leraar in de les heeft gehoord ook bij Firebase; alleen de klas kan ze zien. Je gebedenlijst en je eigen vinkjes op de ezberkaart blijven op je apparaat. Wil je je naam eraf? Vraag het aan je leraar.
+  <span class="tr" lang="tr">Ahi Evran Camii hafta sonu sınıfı için hazırlandı. Yıldızların, işaretlerin, ödevlerin ve sınıf yarışındaki isimler sadece kendi cihazında durur.
+  Zor yarışa hocanın verdiği hesapla girersin. Ön adın ve haftanın en iyi puanı herkese açık puan tablosunda görünür ve Firebase’de (Google) saklanır. Derste canlı yarışta adını yazarsın; adın ve puanın büyük ekranda görünür, yeni yarış açılınca silinir. “Sınıfım”a giriş yaparsan ön adın, puanların, rozetlerin ve hocanın derste dinlediği dua ve sûreler de Firebase’de saklanır; onları sadece sınıf görür. Namaz çizelgen ve ezber karnendeki kendi işaretlerin cihazında kalır. İsminin silinmesini istersen hocana söyle.</span></p>
+  <p class="kunye">Koranrecitatie wordt afgespeeld vanaf de server van Quran.com (Quran Foundation): losse woorden uit de woord-voor-woord-opnames van Quran.com; âyets, woordparen en enkele woorden van Mahmud Halil el-Husarî (muallim). Als je een Koranfragment afspeelt, haalt je apparaat het geluid op bij Quran.com. De letter- en lettergreepklanken zijn door onze leraar gemaakt. <span class="tr" lang="tr">Kur'an sesleri Quran.com'un (Quran Foundation) sunucusundan çalınır: tek kelimeler Quran.com'un kelime kelime kaydından; âyetler, iki kelimelik örnekler ve birkaç kelime Mahmud Halil el-Husarî'nin öğretici (muallim) kıraatinden. Bir Kur'an sesini dinlediğinde cihazın sesi Quran.com'dan alır. Harf ve hece seslerini hocamız hazırladı.</span></p>
+</footer>
+
+<!-- İşaret kalemi: sadece konu sayfalarında görünür -->
+<div class="kalem" id="kalem" hidden></div>
+
+<noscript><p class="kap">Deze site heeft JavaScript nodig. · Bu site için JavaScript açık olmalı.</p></noscript>
+
+<!-- Sıra önemli: önce puan tablosu ve uygulama, sonra hafta listesi. Hafta dosyaları listeden kendiliğinden yüklenir. -->
+<script src="js/ses.js"></script>
+<script src="js/tablo.js"></script>
+<script src="js/dersler.js"></script>
+<script src="haftalar/liste.js"></script>
+<script src="tecvid/kurallar.js"></script>
+<script src="tecvid/sesler.js"></script>
+<script src="ezber/plan.js"></script>
+<script src="elifba/harfler.js"></script>
+<script src="elifba/dersler.js"></script>
+</body>
+</html>

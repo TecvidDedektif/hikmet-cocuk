@@ -1,0 +1,199 @@
+// Firebase panelinde: Build > Firestore Database > Rules sekmesine yapıştır, Publish de.
+//
+// Ne yapar:
+//   - Puan tablosuna herkes bakabilir.
+//   - Puanı sadece hesabı olan ve "ogrenciler" listesinde bulunan çocuk yazabilir,
+//     sadece kendi satırına, listedeki kendi ismiyle.
+//   - Günde bir hak: yarış başlarken deneme sayılır, aynı gün ikinci başlangıç reddedilir.
+//     Gün sunucu saatine (UTC) göre değişir: Hollanda'da kışın 01:00, yazın 02:00.
+//   - Yarış bitince puan sadece yükselebilir. Bitiş, başlangıçtan en geç 20 dakika sonra olmalı.
+//   - Puan doğru sayısıyla tutarlı olmalı: her doğru 100 puan, hız için en fazla 50 ek puan.
+//   - Kimse silemez; silmeyi hoca Firebase panelinden yapar.
+//   - "ogrenciler" listesini çocuklar okuyamaz, sadece kendi satırlarını görür.
+//
+// Canlı yarış (derste):
+//   - Yarışı sadece hoca hesabı (kullanıcı adı "hoca") açar ve yönetir.
+//   - Çocuk hesapsız katılır: ekrandaki kodu ve adını yazar. Cevabı o anki soruya
+//     bir kez ve süre içinde verebilir. Puanı hoca hesaplar.
+//   - Yarışı ve oyuncuları sadece kodu bilen görür; listeleme ve silme hocanın.
+//
+// Sınıf tablosu ve gelişim (#/sinif):
+//   - Hesapları hoca sitedeki "Çocuk ekle" ile açar; "ogrenciler" listesini sadece hoca okur ve yazar.
+//   - Tabloyu sadece giriş yapmış, listedeki çocuklar ve hoca görür.
+//   - Çocuk sadece kendi satırını, listedeki kendi ismiyle yazar. Puanlar sadece artabilir
+//     ve sınırlıdır (bir haftada en çok 60 yıldız, 20 tecvid avı, 10 test sorusu; en çok 40 rozet).
+//   - Ezber onayını sadece hoca verir (ezberler/<uid>: ezber karnesi, hocanın derste dinlediği dualar ve sûreler).
+//   - Silmeyi hoca yapar ("Listeden çıkar").
+
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function listede(uid) {
+      return exists(/databases/$(database)/documents/ogrenciler/$(uid));
+    }
+    function listedekiAd(uid) {
+      return get(/databases/$(database)/documents/ogrenciler/$(uid)).data.ad;
+    }
+
+    function hoca() {
+      return request.auth != null && request.auth.token.email == 'hoca@ahievran.example';
+    }
+
+    function girisli() {
+      return request.auth != null && (listede(request.auth.uid) || hoca());
+    }
+
+    match /ogrenciler/{uid} {
+      allow get: if request.auth != null && (request.auth.uid == uid || hoca());
+      allow list, delete: if hoca();
+      allow create, update: if hoca()
+        && request.resource.data.keys().hasOnly(['ad', 'kullanici'])
+        && request.resource.data.ad is string && request.resource.data.ad.size() >= 1 && request.resource.data.ad.size() <= 20
+        && request.resource.data.kullanici is string;
+    }
+
+    // haftalar/<hafta>/ilerleme/<uid>: çocuğun o haftaki yıldızları, tecvid avı ve haftanın testi
+    match /haftalar/{hafta}/ilerleme/{uid} {
+      function sekil() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['ad', 'yildiz', 'avci', 'test', 'son'])
+          && d.keys().hasAll(['ad', 'yildiz', 'avci', 'test', 'son'])
+          && d.ad == listedekiAd(uid)
+          && d.yildiz is int && d.yildiz >= 0 && d.yildiz <= 60
+          && d.avci is int && d.avci >= 0 && d.avci <= 20
+          && d.test is int && d.test >= 0 && d.test <= 10
+          && d.son == request.time;
+      }
+      // Puanlar sadece artar (başka bir cihazda daha az yıldız olsa da düşmez)
+      function artiyor() {
+        let d = request.resource.data;
+        return resource == null
+          || (d.yildiz >= resource.data.yildiz && d.avci >= resource.data.avci && d.test >= resource.data.test);
+      }
+      allow get, list: if girisli();
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && hafta.matches('hafta-[0-9]+') && listede(uid) && sekil() && artiyor();
+      allow delete: if hoca();
+    }
+
+    // haftalar/<hafta>/ezber/<uid>: hoca derste dinleyip onaylar
+    match /haftalar/{hafta}/ezber/{uid} {
+      allow get, list: if girisli();
+      allow create, update: if hoca()
+        && request.resource.data.keys().hasOnly(['ad', 'tamam'])
+        && request.resource.data.tamam == true;
+      allow delete: if hoca();
+    }
+
+    // ezberler/<uid>: ezber karnesi. Hoca derste dinleyip onaylar; sınıf görür (sadece liste ve ön ad).
+    match /ezberler/{uid} {
+      allow get, list: if girisli();
+      allow create, update: if hoca()
+        && request.resource.data.keys().hasOnly(['ad', 'liste', 'son'])
+        && request.resource.data.ad is string && request.resource.data.ad.size() >= 1 && request.resource.data.ad.size() <= 20
+        && request.resource.data.liste is list && request.resource.data.liste.size() <= 60
+        && request.resource.data.son == request.time;
+      allow delete: if hoca();
+    }
+
+    // rozetler/<uid>: çocuğun kazandığı rozetler
+    match /rozetler/{uid} {
+      function sekil() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['ad', 'sayi', 'liste', 'son'])
+          && d.keys().hasAll(['ad', 'sayi', 'liste', 'son'])
+          && d.ad == listedekiAd(uid)
+          && d.liste is list && d.liste.size() <= 40
+          && d.sayi is int && d.sayi == d.liste.size()
+          && d.son == request.time;
+      }
+      allow get, list: if girisli();
+      allow create, update: if request.auth != null && request.auth.uid == uid && listede(uid) && sekil()
+        && (resource == null || request.resource.data.sayi >= resource.data.sayi);
+      allow delete: if hoca();
+    }
+
+    match /haftalar/{hafta}/skorlar/{uid} {
+      allow read: if true;
+
+      function sahibi() {
+        return request.auth != null && request.auth.uid == uid
+          && hafta.matches('hafta-[0-9]+') && listede(uid);
+      }
+      function sekil() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['ad', 'puan', 'dogru', 'son', 'acik', 'deneme'])
+          && d.keys().hasAll(['ad', 'puan', 'dogru', 'son', 'acik', 'deneme'])
+          && d.ad == listedekiAd(uid)
+          && d.dogru is int && d.dogru >= 0 && d.dogru <= 20
+          && d.puan is int && d.puan >= d.dogru * 100 && d.puan <= d.dogru * 150
+          && d.son is timestamp && d.acik is bool && d.deneme is int;
+      }
+      // Yarış başlıyor: bugün daha oynanmamış olmalı, puan değişmez
+      function basliyor() {
+        let d = request.resource.data;
+        return d.acik == true && d.son == request.time
+          && (resource == null
+                ? d.puan == 0 && d.dogru == 0 && d.deneme == 1
+                : resource.data.son.date() != request.time.date()
+                  && d.puan == resource.data.puan && d.dogru == resource.data.dogru
+                  && d.deneme == resource.data.deneme + 1);
+      }
+      // Yarış bitiyor: açık deneme kapanır, puan sadece yükselebilir
+      function bitiyor() {
+        let d = request.resource.data;
+        return resource != null && resource.data.acik == true && d.acik == false
+          && d.son == resource.data.son && d.deneme == resource.data.deneme
+          && request.time < resource.data.son + duration.value(20, 'm')
+          && d.puan >= resource.data.puan;
+      }
+
+      allow create: if sahibi() && sekil() && basliyor();
+      allow update: if sahibi() && sekil() && (basliyor() || bitiyor());
+      allow delete: if false;
+    }
+
+    // ---------- Canlı yarış ----------
+    // canli/<kod>: yarışın durumu. Kodu bilen okur (liste yok), sadece hoca yazar.
+    match /canli/{kod} {
+      allow get: if true;
+      allow list, write: if hoca();
+    }
+
+    // canli/<kod>/oyuncular/<kimlik>: çocuk hesapsız katılır, adını yazar.
+    match /canli/{kod}/oyuncular/{id} {
+      function oyun() {
+        return get(/databases/$(database)/documents/canli/$(kod)).data;
+      }
+      function sekil() {
+        let d = request.resource.data;
+        return d.keys().hasOnly(['ad', 'cevapNo', 'secim', 'zaman'])
+          && d.keys().hasAll(['ad', 'cevapNo', 'secim', 'zaman'])
+          && d.zaman == request.time;
+      }
+      // Katılıyor: uzun rastgele kimlik, 1-20 harflik ad, henüz cevap yok, yarış bitmemiş
+      function katiliyor() {
+        let d = request.resource.data;
+        return id.size() >= 20
+          && d.ad is string && d.ad.size() >= 1 && d.ad.size() <= 20
+          && d.cevapNo == -1 && d.secim == -1
+          && oyun().durum != 'bitti';
+      }
+      // Cevaplıyor: o anki soruya, bir kez, süre içinde
+      function cevapliyor() {
+        let d = request.resource.data;
+        let o = oyun();
+        return d.ad == resource.data.ad
+          && o.durum == 'soru' && d.cevapNo == o.no && resource.data.cevapNo != o.no
+          && d.secim is int && d.secim >= 0 && d.secim < o.secenek
+          && request.time < o.basla + duration.value(o.sure + 2, 's');
+      }
+
+      allow get: if true;
+      allow list, delete: if hoca();
+      allow create: if sekil() && katiliyor();
+      allow update: if sekil() && cevapliyor();
+    }
+  }
+}
