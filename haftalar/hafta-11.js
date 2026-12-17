@@ -393,7 +393,7 @@ DERS.haftaEkle({
               secenekler: [{ nl: '“Laat hun woorden je niet verdrietig maken”: Allah weet wat ze verbergen en laten zien', tr: '“Onların sözü seni üzmesin”: Allah gizlediklerini de açığa vurduklarını da bilir' }, { nl: '“Praat nooit meer met hen”', tr: '“Onlarla bir daha konuşma”' }, { nl: '“Verlaat Mekka meteen”', tr: '“Mekke’den hemen ayrıl”' }, { nl: '“Antwoord hen op dezelfde manier”', tr: '“Onlara aynı şekilde karşılık ver”' }],
               dogru: 0, aciklama: { nl: 'Allah weet alles. De Profeet (s.a.s.) hoeft zich niet te laten raken door spot.', tr: 'Allah her şeyi bilir. Peygamberimiz (s.a.s.) alaylara üzülmemelidir.' } },
             { soru: { nl: 'Dit woord staat aan het eind van âyet 72. Hoe lees je het als je daar stopt?', tr: 'Bu kelime 72. âyetin sonundadır. Orada durursan nasıl okunur?' }, ar: 'يَأْكُلُونَ',
-              secenekler: [{ nl: 'Medd-i Ârız: 2, 4 of 6 tellen (in de les 4)', tr: 'Medd-i Ârız: 2, 4 ya da 6 hareke (derste 4)' }, { nl: 'Tabiî: altijd 2 tellen', tr: 'Tabiî: her zaman 2 hareke' }, { nl: 'Lâzım: altijd 6 tellen', tr: 'Lâzım: her zaman 6 hareke' }, { nl: 'Muttasıl: 4 tellen, er komt een hemze', tr: 'Muttasıl: 4 hareke, hemze var' }],
+              secenekler: [{ nl: 'Medd-i Ârız: 2, 4 of 6 tellen (in de les 4)', tr: 'Medd-i Ârız: 2, 4 ya da 6 hareke (derste 4)' }, { nl: 'Tabiî: altijd 2 tellen', tr: 'Tabiî: her zaman 2 hareke' }, { nl: 'Lâzım: altijd 4 elif lang', tr: 'Lâzım: her zaman 4 elif' }, { nl: 'Muttasıl: 4 tellen, er komt een hemze', tr: 'Muttasıl: 4 hareke, hemze var' }],
               dogru: 0, aciklama: { nl: 'Door te stoppen krijgt de laatste letter sukûn: na de medd-letter ontstaat zo een Medd-i Ârız.', tr: 'Durunca son harf sakin olur: med harfinden sonra böylece Medd-i Ârız ortaya çıkar.' } },
             { soru: { nl: 'Je stopt niet aan het eind van de âyet maar leest door. Hoe lang rek je dan?', tr: 'Âyetin sonunda durmayıp devam edersen ne kadar uzatırsın?' },
               secenekler: [{ nl: '2 tellen, zoals een gewone Tabiî', tr: '2 hareke, normal tabiî med gibi' }, { nl: 'Toch 4 tellen', tr: 'Yine 4 hareke' }, { nl: '6 tellen', tr: '6 hareke' }, { nl: 'Helemaal niet', tr: 'Hiç uzatılmaz' }],
@@ -497,6 +497,8 @@ DERS.haftaEkle({
   // Doğru seçenek her zaman ilk sıraya yazılır, ekranda karıştırılır.
   // =========================================================
   // Ödevler (#/hafta-11/odev): bkz. hafta-10.js
+  // Veliler için kontrol listesinde (#/hafta-11/veli) evde konuşulacak soru
+  veli: { soru: { nl: 'Wanneer had jij moed nodig om de waarheid te zeggen?', tr: 'Doğruyu söylemek için ne zaman cesarete ihtiyaç duydun?' } },
   odev: {
     tecvid: [
       { kaynak: 'Yâsîn 71', hedef: 'ariz', dogru: [11],
