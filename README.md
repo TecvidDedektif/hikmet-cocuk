@@ -1,8 +1,12 @@
-# Ahi Evran Camii · Haftalık Dersler
+# Hikmet Çocuk · Örnek site (sınıf seçimi)
 
 Ahi Evran Camii hafta sonu sınıfı için hazırlanmış tekrar sitesi. Her hafta dört konu: temel dinî bilgiler, Peygamberimizin hayatı, Kur'an ve tecvid, ezber. Metinler önce Hollandaca, altında Türkçe.
 
-Adres (Pages açıldıktan sonra): https://tecviddedektif.github.io/Ahi_Evran_Haftalik_Dersler/
+**Siteyi aç:** https://tecviddedektif.github.io/hikmet-cocuk/
+
+Bu, Ahi Evran sitesinin örnek kopyasıdır: açılışta sınıf seçimi (CS1, CS2, PS1, PS2), Kevser hocanın kendi sesiyle.
+
+Ahi Evran Camii sitesi (CS1, asıl sınıf): https://tecviddedektif.github.io/Ahi_Evran_Haftalik_Dersler/
 
 ## Sitede neler var
 
