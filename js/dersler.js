@@ -582,16 +582,20 @@ window.DERS = {
     a.pause = function () { clearTimeout(ara); birak(); i = 0; asilDur(); };
     a.basaSar = function () { clearTimeout(ara); i = 0; try { a.currentTime = s.parca[0][0]; } catch (e) {} };
     a.addEventListener('loadedmetadata', function () { if (Math.abs(a.currentTime - s.parca[i][0]) > 0.3) try { a.currentTime = s.parca[i][0]; } catch (e) {} });
+    // Parçanın sonu iki yoldan yakalanır: sık bakan zamanlayıcı ve sesin kendi 'timeupdate' olayı.
+    // Telefonda ekran kapanınca ya da pil tasarrufunda zamanlayıcı yavaşlar; o zaman 'timeupdate' durdurur, ses sonraki âyete akmaz.
+    function sonaGeldi() {
+      if (a.paused || a.currentTime < s.parca[i][1] - 0.01) return;
+      birak(); asilDur();
+      if (i + 1 < s.parca.length) {
+        i++;
+        ara = setTimeout(function () { try { a.currentTime = s.parca[i][0]; } catch (e) {} var p = a.play(); if (p && p.catch) p.catch(function () {}); }, 700);
+      } else { i = 0; a.dispatchEvent(new Event('ended')); }
+    }
+    a.addEventListener('timeupdate', sonaGeldi);
     a.addEventListener('playing', function () {
       birak();
-      izle = setInterval(function () {
-        if (a.currentTime < s.parca[i][1] - 0.01) return;
-        birak(); asilDur();
-        if (i + 1 < s.parca.length) {
-          i++;
-          ara = setTimeout(function () { try { a.currentTime = s.parca[i][0]; } catch (e) {} var p = a.play(); if (p && p.catch) p.catch(function () {}); }, 700);
-        } else { i = 0; a.dispatchEvent(new Event('ended')); }
-      }, 25);
+      izle = setInterval(sonaGeldi, 25);
     });
     return a;
   }
