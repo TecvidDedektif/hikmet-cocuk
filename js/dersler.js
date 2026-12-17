@@ -347,7 +347,7 @@ window.DERS = {
 
   // ---------- Ezber: âyetler + sıraya dizme ----------
   BLOK.ezber = function (b, yer) {
-    return '<section class="blok ezber"><h3>' + ikiSatir(b.baslik) + '</h3>' + yardimciCiz() +
+    return '<section class="blok ezber"><h3>' + ikiSatir(b.baslik) + '</h3>' + yardimciCiz(b.ayetler) +
       '<ol class="ayetler">' + b.ayetler.map(function (a) {
         return '<li><p class="ar ayet" lang="ar">' + kw(a.ar) + '</p>' + ayetSesi(a) + ikiI(a) + '</li>';
       }).join('') + '</ol></section>' +
@@ -564,6 +564,8 @@ window.DERS = {
   function sesAdresi(ad) {
     var i = ad.indexOf('/'), tur = i === -1 ? 'kelime' : ad.slice(0, i), id = ad.slice(i + 1);
     if (tur !== 'kelime' && tur !== 'ayet') return { ad: ad, src: 'ses/' + ad + '.mp3' };
+    var hk = tur === 'ayet' && okuyan() === 'hoca' && (window.HOCA_SES || {})['ayet/' + id];
+    if (hk) return { ad: 'ayet/' + id, src: hk[0], parca: [[hk[1], hk[2]]] };
     var k = (window.SES_KAYNAK || {})[tur === 'ayet' ? 'ayet/' + id : id], p = id.split('-');
     if (k) return { ad: tur + '/' + id, src: KURAN_SES.husari + k[0] + '.mp3', parca: k.length > 3 ? [[k[1], k[2]], [k[3], k[4]]] : [[k[1], k[2]]] };
     if (tur === 'ayet') return { ad: 'ayet/' + id, src: KURAN_SES.ayet + uc(p[0]) + uc(p[1]) + '.mp3' };   // listede olmayan âyet: âyet dosyası
@@ -582,16 +584,20 @@ window.DERS = {
     a.pause = function () { clearTimeout(ara); birak(); i = 0; asilDur(); };
     a.basaSar = function () { clearTimeout(ara); i = 0; try { a.currentTime = s.parca[0][0]; } catch (e) {} };
     a.addEventListener('loadedmetadata', function () { if (Math.abs(a.currentTime - s.parca[i][0]) > 0.3) try { a.currentTime = s.parca[i][0]; } catch (e) {} });
+    // Parçanın sonu iki yoldan yakalanır: sık bakan zamanlayıcı ve sesin kendi 'timeupdate' olayı.
+    // Telefonda ekran kapanınca ya da pil tasarrufunda zamanlayıcı yavaşlar; o zaman 'timeupdate' durdurur, ses sonraki âyete akmaz.
+    function sonaGeldi() {
+      if (a.paused || a.currentTime < s.parca[i][1] - 0.01) return;
+      birak(); asilDur();
+      if (i + 1 < s.parca.length) {
+        i++;
+        ara = setTimeout(function () { try { a.currentTime = s.parca[i][0]; } catch (e) {} var p = a.play(); if (p && p.catch) p.catch(function () {}); }, 700);
+      } else { i = 0; a.dispatchEvent(new Event('ended')); }
+    }
+    a.addEventListener('timeupdate', sonaGeldi);
     a.addEventListener('playing', function () {
       birak();
-      izle = setInterval(function () {
-        if (a.currentTime < s.parca[i][1] - 0.01) return;
-        birak(); asilDur();
-        if (i + 1 < s.parca.length) {
-          i++;
-          ara = setTimeout(function () { try { a.currentTime = s.parca[i][0]; } catch (e) {} var p = a.play(); if (p && p.catch) p.catch(function () {}); }, 700);
-        } else { i = 0; a.dispatchEvent(new Event('ended')); }
-      }, 25);
+      izle = setInterval(sonaGeldi, 25);
     });
     return a;
   }
@@ -618,7 +624,8 @@ window.DERS = {
   }
   function takipBasla(a, ad, dugme) {
     takipDur();
-    var z = ad.indexOf('ayet/') === 0 && window.AYET_ZAMAN && window.AYET_ZAMAN[ad.slice(5)], li = dugme && dugme.closest('li');
+    var hz = ad.indexOf('ayet/') === 0 && okuyan() === 'hoca' && (window.HOCA_SES || {})[ad] && (window.HOCA_ZAMAN || {})[ad.slice(5)];
+    var z = hz || ad.indexOf('ayet/') === 0 && window.AYET_ZAMAN && window.AYET_ZAMAN[ad.slice(5)], li = dugme && dugme.closest('li');
     var kelimeler = li ? Array.prototype.slice.call(li.querySelectorAll('.ayet .kw')) : [];
     if (!z || kelimeler.length !== z.length) return;   // kelime sayısı tutmazsa yanlış kelimeyi boyamayalım
     var t = takip = { a: a, kelimeler: kelimeler, z: z, kare: 0, son: -1 };
@@ -2438,7 +2445,7 @@ window.DERS = {
 
     if (ez) html += '<section class="blok odev-parca renk-ezber" data-parca="ezber">' + odevBaslik('ezber', nl(ez.konu.ad), tr(ez.konu.ad)) +
       '<p>Luister naar elke âyet, zeg hem na en leer de sûre uit je hoofd. In de les lees je hem voor aan je leraar.<span class="tr" lang="tr">Her âyeti dinle, tekrar et ve sûreyi ezberle. Derste hocana ezberden okursun.</span></p>' +
-      yardimciCiz() + ayetListesi(ez.b.ayetler) +
+      yardimciCiz(ez.b.ayetler) + ayetListesi(ez.b.ayetler) +
       '<button type="button" class="dugme secim ezberledim" aria-pressed="' + (k.ezber ? 'true' : 'false') + '">Ik ken hem uit mijn hoofd<small>Ezberledim</small></button>' +
       (haftaPlani(h) ? ' <button type="button" class="dugme secim namazda" aria-pressed="' + (ezberYerel.namaz[haftaPlani(h).id] ? 'true' : 'false') + '">Ik heb hem in het gebed gelezen<small>Namazda okudum</small></button>' +
         '<p class="not">Lees de nieuwe sûre deze week in je gebed. Dat is niet verplicht voor het huiswerk. <span class="tr" lang="tr">Yeni sûreyi bu hafta namazda oku. Ödev için şart değil.</span></p>' : '') +
@@ -3044,11 +3051,21 @@ window.DERS = {
       return '<button type="button" class="y-mod y-hiz" data-hiz="' + x[0] + '" aria-pressed="' + (x[0] === h) + '">' + x[1] + '<small>' + x[2] + '</small></button>';
     }).join('') + '</div>';
   }
-  function yardimciCiz() {
+  // Okuyan: hocanın kendi sesi (varsa) ya da kâri. Varsayılan hoca.
+  function okuyan() { return oku('dersler-okuyan', 'hoca') === 'kari' ? 'kari' : 'hoca'; }
+  function okuyanCiz(ayetler) {
+    var var_ = (ayetler || []).some(function (a) { return a.ses && (window.HOCA_SES || {})['ayet/' + a.ses]; });
+    if (!var_) return '';
+    var o = okuyan();
+    return '<div class="y-hiz-satir y-okuyan-satir" role="group" aria-label="Okuyan"><span class="y-hiz-ad">Wie leest?<small class="tr" lang="tr">Kim okusun?</small></span>' +
+      '<button type="button" class="y-mod y-okuyan" data-o="hoca" aria-pressed="' + (o === 'hoca') + '">🎙️ ' + esc(window.HOCA_AD || 'Hoca') + '<small>Hocamın sesi</small></button>' +
+      '<button type="button" class="y-mod y-okuyan" data-o="kari" aria-pressed="' + (o === 'kari') + '">Husarî<small>Kâri sesi</small></button></div>';
+  }
+  function yardimciCiz(ayetler) {
     return '<div class="yardimci" role="group" aria-label="Ezber yardımcısı"><p class="y-ad">Oefenen: verberg woorden<small class="tr" lang="tr">Ezber yardımcısı: kelimeleri gizle</small></p>' +
       '<div class="y-dugmeler">' + YARDIM.map(function (m, i) {
         return '<button type="button" class="y-mod" data-m="' + m[0] + '" aria-pressed="' + (i === 0) + '">' + m[1] + '<small>' + m[2] + '</small></button>';
-      }).join('') + '</div>' + hizCiz() +
+      }).join('') + '</div>' + okuyanCiz(ayetler) + hizCiz() +
       '<p class="y-ipucu" hidden>Zeg de âyet uit je hoofd. Tik op een verborgen woord als je het niet meer weet. <span class="tr" lang="tr">Âyeti ezberden söyle. Hatırlamadığın gizli kelimeye dokun, görünür.</span></p></div>';
   }
   function ayetListesi(ayetler) {
@@ -3085,11 +3102,18 @@ window.DERS = {
       if (kelimeSesi && kelimeSesi.getAttribute('data-ad').indexOf('ayet/') === 0) kelimeSesi.defaultPlaybackRate = kelimeSesi.playbackRate = yeni;   // çalarken de değişir
       return;
     }
+    var ok_ = e.target.closest ? e.target.closest('.y-okuyan') : null;
+    if (ok_) {
+      yaz('dersler-okuyan', ok_.dataset.o === 'kari' ? 'kari' : 'hoca');
+      kelimeSusur();
+      govde.querySelectorAll('.y-okuyan').forEach(function (d) { d.setAttribute('aria-pressed', d.dataset.o === okuyan() ? 'true' : 'false'); });
+      return;
+    }
     var b = e.target.closest ? e.target.closest('.y-mod') : null;
     if (b) {
       var kok = b.closest('.blok'), ol = kok && kok.querySelector('.ayetler'), m = b.dataset.m;
       if (!ol) return;
-      kok.querySelectorAll('.y-mod:not(.y-hiz)').forEach(function (d) { d.setAttribute('aria-pressed', d === b ? 'true' : 'false'); });
+      kok.querySelectorAll('.y-mod:not(.y-hiz):not(.y-okuyan)').forEach(function (d) { d.setAttribute('aria-pressed', d === b ? 'true' : 'false'); });
       ol.classList.remove('ym-yari', 'ym-ilk', 'ym-gizli');
       ol.querySelectorAll('.kw.ac').forEach(function (w) { w.classList.remove('ac'); });
       ilkBol(ol, m === 'ilk');
@@ -3195,7 +3219,7 @@ window.DERS = {
         (tekrarBu ? '<div class="tekrar-not' + (tk ? ' bitti' : '') + '"><b>Herhaling van deze week<span class="tr" lang="tr"> · Bu haftanın tekrarı</span></b>' +
           '<p>Luister, zeg hem een paar keer op met de knoppen hieronder en tik dan op “Ik heb herhaald”. In de les mag iemand hem voorlezen.<span class="tr" lang="tr">Dinle, aşağıdaki düğmelerle birkaç kez tekrar et, sonra “Tekrar ettim”e dokun. Derste biri ezberden okuyacak.</span></p>' +
           '<button type="button" class="dugme secim tekrar-d" aria-pressed="' + tk + '"' + (tk ? ' disabled' : '') + '>' + (tk ? 'Herhaald ✓<small>Tekrar ettin ✓</small>' : 'Ik heb herhaald<small>Tekrar ettim</small>') + '</button></div>' : '') +
-        (ay ? '<section class="blok ezber"><h3>Lees hardop en herhaal<small class="tr" lang="tr">Sesli oku ve tekrar et</small></h3>' + yardimciCiz() + ayetListesi(ay) + '</section>'
+        (ay ? '<section class="blok ezber"><h3>Lees hardop en herhaal<small class="tr" lang="tr">Sesli oku ve tekrar et</small></h3>' + yardimciCiz(ay) + ayetListesi(ay) + '</section>'
           : '<p class="not ezber-yok">' + (h && kilitli(h)
             ? 'De tekst en het geluid komen met week ' + esc(x.hafta) + '. <span class="tr" lang="tr">Metin ve ses ' + esc(x.hafta) + '. haftayla gelir.</span>'
             : 'Deze tekst staat (nog) niet op de site. Leer hem in de les of uit je boekje. <span class="tr" lang="tr">Bu metin (henüz) sitede yok. Derste ya da kitabından öğren.</span>') + '</p>') +

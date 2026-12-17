@@ -204,3 +204,26 @@ window.SES_KAYNAK = {
   "108-1-1-2": [108, 0.0, 4.77],
   "111-1-2-3": [111, 1.46, 4.49],
 };
+
+// ---- Hocanın kendi sesi (örnek: Kevser, Mecit Hoca) ----
+// HOCA_SES: âyet → [dosya, başlangıç, bitiş] (saniye). HOCA_ZAMAN: sarı kelime takibi için kelime zamanları.
+// Çocuk ezber sayfasında "Hocam / Kâri" seçer; seçim bu cihazda kalır (dersler-okuyan).
+window.HOCA_AD = 'Mecit Hoca';
+window.HOCA_SES = {
+ "ayet/108-1": [
+  "ses/hoca/kevser-mecit.mp3",
+  0.25,
+  7.5
+ ],
+ "ayet/108-2": [
+  "ses/hoca/kevser-mecit.mp3",
+  8.05,
+  13.45
+ ],
+ "ayet/108-3": [
+  "ses/hoca/kevser-mecit.mp3",
+  14.85,
+  21.2
+ ]
+};
+window.HOCA_ZAMAN = {"108-1": [[0.3, 2.95], [2.95, 5.2], [5.2, 7.0]], "108-2": [[8.12, 9.64], [9.64, 11.72], [11.72, 13.4]], "108-3": [[14.9, 16.37], [16.37, 18.32], [18.32, 19.06], [19.06, 21.12]]};
