@@ -97,6 +97,28 @@ service cloud.firestore {
       allow delete: if hoca();
     }
 
+    // haftalar/<hafta>/veli/<uid>: velinin o haftaki kontrol listesinde kaç madde işaretlediği (sadece sayı).
+    // Veli, çocuğun giriş yaptığı telefonda işaretler; sadece hoca okur.
+    match /haftalar/{hafta}/veli/{uid} {
+      allow get, list: if hoca();
+      allow create, update: if request.auth != null && request.auth.uid == uid && listede(uid)
+        && request.resource.data.keys().hasOnly(['sayi', 'toplam', 'son'])
+        && request.resource.data.keys().hasAll(['sayi', 'toplam', 'son'])
+        && request.resource.data.toplam is int && request.resource.data.toplam >= 1 && request.resource.data.toplam <= 10
+        && request.resource.data.sayi is int && request.resource.data.sayi >= 0 && request.resource.data.sayi <= request.resource.data.toplam
+        && request.resource.data.son == request.time;
+      allow delete: if hoca();
+    }
+
+    // girisler/<uid>: çocuğun siteye son girdiği an. Çocuk sadece kendi satırına, sadece sunucu saatini yazar; sadece hoca okur.
+    match /girisler/{uid} {
+      allow get, list: if hoca();
+      allow create, update: if request.auth != null && request.auth.uid == uid && listede(uid)
+        && request.resource.data.keys().hasOnly(['son'])
+        && request.resource.data.son == request.time;
+      allow delete: if hoca();
+    }
+
     // rozetler/<uid>: çocuğun kazandığı rozetler
     match /rozetler/{uid} {
       function sekil() {

@@ -319,7 +319,7 @@ DERS.haftaEkle({
           tur: 'ozet',
           baslik: { nl: 'Herhaling: Medd-i Lâzım', tr: 'Tekrar: Medd-i Lâzım' },
           maddeler: [
-            { simge: '🔁', nl: 'Lâzım: na de med-letter komt een letter met şedde of sukûn. Je rekt altijd 6 tellen.', tr: 'Lâzım: med harfinden sonra şeddeli ya da sükûnlu harf gelir. Her zaman 6 hareke uzatılır.' },
+            { simge: '🔁', nl: 'Lâzım: na de med-letter komt een letter met şedde of sukûn. Je rekt altijd 4 elif lang.', tr: 'Lâzım: med harfinden sonra şeddeli ya da sükûnlu harf gelir. Her zaman 4 elif miktarı uzatılır.' },
             { simge: '🔎', nl: 'Op deze pagina staat geen Medd-i Lâzım. Wel helemaal aan het begin van de sûre, in de letters Yâ Sîn.', tr: 'Bu sayfada medd-i lâzım yok. Ama sûrenin en başında, Yâ Sîn harflerinde var.' },
           ],
         },
@@ -415,6 +415,8 @@ DERS.haftaEkle({
   // Ödevler (#/hafta-10/odev): ezber bu haftanın ezber bloğundan, test haftanın bütün mini quiz sorularından gelir.
   // tecvid: âyetteki kelimeler sırayla (Quran.com metni), dogru: doğru kelimelerin sırası (0'dan başlar).
   // gorev: 'namaz' = 7 günlük namaz çizelgesi; ya da { maddeler: [...], enAz: n } = en az n tanesini yap.
+  // Veliler için kontrol listesinde (#/hafta-10/veli) evde konuşulacak soru
+  veli: { soru: { nl: 'Wat vind jij het moeilijkst aan het gebed, en hoe kunnen we het samen makkelijker maken?', tr: 'Namazda seni en çok ne zorluyor, birlikte nasıl kolaylaştırabiliriz?' } },
   odev: {
     tecvid: [
       { kaynak: 'Yâsîn 56', hedef: 'muttasil', dogru: [5],
@@ -639,7 +641,7 @@ DERS.haftaEkle({
         { nl: 'Munfasıl en Lâzım', tr: 'Munfasıl ve Lâzım' },
         { nl: 'Tabiî en Lâzım', tr: 'Tabiî ve Lâzım' },
       ],
-      dogru: 0, aciklama: { nl: 'Tabiî 2, Muttasıl 4, Munfasıl 4, Lâzım 6 tellen.', tr: 'Tabiî 2, Muttasıl 4, Munfasıl 4, Lâzım 6 hareke.' } },
+      dogru: 0, aciklama: { nl: 'Tabiî 2, Muttasıl 4, Munfasıl 4 tellen, Lâzım 4 elif (8 tellen).', tr: 'Tabiî 2, Muttasıl 4, Munfasıl 4 hareke, Lâzım 4 elif (8 hareke).' } },
     { konu: 'kuran',
       soru: { nl: 'Welke twee lichaamsdelen spreken en getuigen volgens Yâsîn 65?', tr: 'Yâsîn 65’e göre hangi iki uzuv konuşur ve şahitlik eder?' },
       secenekler: [
